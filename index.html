@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#451522">
+  <title>Twenty Two | Birthday Dinner</title>
+  <style>
+    :root {
+      --wine: #451522;
+      --wine2: #5a1d2b;
+      --wine3: #70283a;
+      --ink: #21171a;
+      --paper: #f6f1ea;
+      --muted: #a99698;
+      --gold: #c8a879;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    button { font: inherit; }
+    .intro {
+      position: fixed; inset: 0; z-index: 10;
+      display: grid; place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(112,40,58,.7), transparent 42%),
+        linear-gradient(145deg, #210b12, var(--wine) 60%, #2b1018);
+      color: var(--paper);
+      transition: opacity .7s ease, visibility .7s ease;
+    }
+    .intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-card { width: min(100%, 520px); text-align: center; }
+    .eyebrow {
+      color: var(--gold); font: 11px/1.5 Arial, sans-serif;
+      letter-spacing: .28em; text-transform: uppercase;
+    }
+    .intro h1 { font-size: clamp(38px, 8vw, 64px); font-weight: 400; line-height: 1.05; margin: 22px 0 14px; }
+    .intro p { color: #e5d9d5; font: 14px/1.8 Arial, sans-serif; letter-spacing: .02em; }
+    .choices { display: flex; justify-content: center; gap: 14px; margin-top: 34px; min-height: 48px; }
+    .choice {
+      border: 1px solid var(--gold); padding: 14px 21px; cursor: pointer;
+      letter-spacing: .12em; font: 10px Arial, sans-serif; font-weight: bold;
+      transition: .2s ease;
+    }
+    .yes { background: var(--paper); color: var(--wine); }
+    .yes:hover { background: var(--gold); }
+    .no { background: transparent; color: var(--paper); position: relative; }
+    .no:hover { transform: translate(28px, -12px); }
+    main { opacity: 0; transition: opacity .8s ease; }
+    main.visible { opacity: 1; }
+    .hero {
+      min-height: 88vh; display: grid; place-items: center; text-align: center;
+      padding: 80px 22px; color: var(--paper);
+      background:
+        linear-gradient(rgba(35,10,18,.22), rgba(35,10,18,.58)),
+        radial-gradient(ellipse at 50% 35%, #80384a 0%, #4b1928 42%, #210d14 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero:after {
+      content: ""; position: absolute; inset: 18px; border: 1px solid rgba(200,168,121,.35);
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero h2 { font-size: clamp(64px, 14vw, 150px); font-weight: 400; line-height: .9; margin: 26px 0; letter-spacing: -.06em; }
+    .hero .sub { font: 11px Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #e3cfc9; }
+    .hero .date { margin-top: 42px; color: var(--gold); font: 12px Arial, sans-serif; letter-spacing: .2em; }
+    .section { padding: 90px 22px; }
+    .inner { width: min(100%, 850px); margin: auto; }
+    .section-label { color: var(--wine3); font: 10px Arial, sans-serif; letter-spacing: .25em; text-transform: uppercase; }
+    .details { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #d9cfc7; margin-top: 32px; border: 1px solid #d9cfc7; }
+    .detail { background: var(--paper); padding: 34px; min-height: 150px; }
+    .detail h3 { color: var(--wine); font-size: 25px; font-weight: 400; margin: 0 0 12px; }
+    .detail p { color: #6c5c5e; font: 13px/1.8 Arial, sans-serif; margin: 0; }
+    .dress { background: #eadfd8; }
+    .dress h2 { color: var(--wine); font-size: clamp(38px, 7vw, 68px); font-weight: 400; margin: 18px 0; }
+    .dress p { max-width: 590px; color: #5d4b4e; font: 14px/2 Arial, sans-serif; }
+    .swatches { display: flex; gap: 10px; margin-top: 26px; }
+    .swatch { width: 42px; height: 42px; border-radius: 50%; border: 3px solid #eadfd8; box-shadow: 0 0 0 1px #cbbdb5; }
+    .closing { text-align: center; background: var(--wine); color: var(--paper); padding: 90px 22px 110px; }
+    .closing h2 { font-size: clamp(34px, 7vw, 62px); font-weight: 400; margin: 20px 0 10px; }
+    .closing p { color: #d9c5c2; font: 13px/1.8 Arial, sans-serif; }
+    .bouquet-trigger {
+      display: inline-block; margin-top: 30px; padding: 15px 22px;
+      color: var(--wine); background: var(--paper); border: 0; cursor: pointer;
+      font: 10px Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(246,241,234,.2); } 50% { box-shadow: 0 0 0 10px rgba(246,241,234,.08); } }
+    .bouquet-overlay {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+      padding: 24px; background: rgba(25,8,14,.88);
+      opacity: 0; visibility: hidden; transition: .4s ease;
+    }
+    .bouquet-overlay.open { opacity: 1; visibility: visible; }
+    .bouquet-card { width: min(100%, 440px); padding: 38px 28px; text-align: center; background: var(--paper); color: var(--wine); }
+    .bouquet-art { font-size: 76px; line-height: 1.2; margin: 5px 0 20px; }
+    .bouquet-card h3 { font-size: 30px; font-weight: 400; margin: 0 0 12px; }
+    .bouquet-card p { font: 13px/1.8 Arial, sans-serif; color: #6c5c5e; }
+    .close { margin-top: 20px; border: 1px solid var(--wine); background: transparent; color: var(--wine); padding: 10px 16px; cursor: pointer; font: 10px Arial, sans-serif; letter-spacing: .14em; }
+    footer { background: #210d14; color: #b9a4a3; text-align: center; padding: 20px; font: 9px Arial, sans-serif; letter-spacing: .18em; }
+    @media (max-width: 620px) {
+      .details { grid-template-columns: 1fr; }
+      .detail { min-height: auto; padding: 27px; }
+      .section { padding: 68px 22px; }
+      .choices { gap: 9px; }
+      .choice { padding: 13px 15px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="intro" id="intro" aria-label="Invitation question">
+    <div class="intro-card">
+      <div class="eyebrow">A tiny question before you enter</div>
+      <h1>Hi, bestie.</h1>
+      <p>Before you continue, I need to ask you something.<br>you available on 2nd Jan?</p>
+      <div class="choices">
+        <button class="choice yes" id="yesButton">YES, I'M IN</button>
+        <button class="choice no" id="noButton" aria-label="No">NO</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="invitation">
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="eyebrow">A birthday dinner for the plot</div>
+        <h2>Twenty<br>Two.</h2>
+        <div class="sub">A new chapter, a lovely evening, and you</div>
+        <div class="date">SATURDAY · 02 JANUARY 2027</div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="inner">
+        <div class="section-label">The evening, in brief</div>
+        <div class="details">
+          <article class="detail">
+            <h3>When</h3>
+            <p>Saturday, 2 January 2027<br>Arrival at 5:30 PM<br>Early dinner, good company.</p>
+          </article>
+          <article class="detail">
+            <h3>Where</h3>
+            <p>YUZU Uttara<br>Venue details will be shared privately.</p>
+          </article>
+          <article class="detail">
+            <h3>The plan</h3>
+            <p>Dinner, conversations, pictures, and a little birthday celebration.</p>
+          </article>
+          <article class="detail">
+            <h3>Your presence</h3>
+            <p>That's the important part. Please save the date and come hungry.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dress">
+      <div class="inner">
+        <div class="section-label">A little style note</div>
+        <h2>Dress like<br>it's an occasion.</h2>
+        <p>Dresses or skirts, please. Any dark colour works beautifully: black, brown, navy, maroon, wine, oxblood, or dark violet. Think elegant, comfortable, and dinner-ready.</p>
+        <div class="swatches" aria-label="Suggested dark colour palette">
+          <span class="swatch" style="background:#171719"></span>
+          <span class="swatch" style="background:#493126"></span>
+          <span class="swatch" style="background:#17243a"></span>
+          <span class="swatch" style="background:#451522"></span>
+          <span class="swatch" style="background:#382044"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="eyebrow">One last thing</div>
+      <h2>DON'T LEAVE<br>JUST YET.</h2>
+      <p>🎁 A little something for you.<br>There's a surprise waiting inside.</p>
+      <button class="bouquet-trigger" id="openBouquet">Open your bouquet ↓</button>
+    </section>
+    <footer>MADE WITH LOVE · SEE YOU ON 02.01.27</footer>
+  </main>
+
+  <div class="bouquet-overlay" id="bouquetOverlay" role="dialog" aria-modal="true" aria-labelledby="bouquetTitle">
+    <div class="bouquet-card">
+      <div class="bouquet-art" aria-hidden="true">💐</div>
+      <h3 id="bouquetTitle">A little bouquet for you.</h3>
+      <p>Hope to see you there.<br>(You're not allowed to miss.)</p>
+      <button class="close" id="closeBouquet">CLOSE</button>
+    </div>
+  </div>
+
+  <script>
+    const intro = document.getElementById('intro');
+    const invitation = document.getElementById('invitation');
+    const yesButton = document.getElementById('yesButton');
+    const noButton = document.getElementById('noButton');
+    const bouquetOverlay = document.getElementById('bouquetOverlay');
+
+    yesButton.addEventListener('click', () => {
+      intro.classList.add('hidden');
+      invitation.classList.add('visible');
+      document.body.style.overflow = 'auto';
+    });
+
+    function moveNoButton() {
+      const parent = noButton.parentElement;
+      const maxX = Math.max(0, parent.clientWidth - noButton.offsetWidth);
+      const maxY = 80;
+      const x = Math.random() * maxX - maxX / 2;
+      const y = Math.random() * maxY - maxY / 2;
+      noButton.style.transform = `translate(${x}px, ${y}px)`;
+    }
+    noButton.addEventListener('mouseenter', moveNoButton);
+    noButton.addEventListener('click', moveNoButton);
+    noButton.addEventListener('touchstart', (event) => {
+      event.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    document.getElementById('openBouquet').addEventListener('click', () => bouquetOverlay.classList.add('open'));
+    document.getElementById('closeBouquet').addEventListener('click', () => bouquetOverlay.classList.remove('open'));
+    bouquetOverlay.addEventListener('click', (event) => {
+      if (event.target === bouquetOverlay) bouquetOverlay.classList.remove('open');
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') bouquetOverlay.classList.remove('open');
+    });
+    document.body.style.overflow = 'hidden';
+  </script>
+</body>
+</html>
